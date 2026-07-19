@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/classical-0ed8c04e-ef8a-468b-9eda-56bc3eac767d/styles.css">
+  <script src="_ds/classical-0ed8c04e-ef8a-468b-9eda-56bc3eac767d/_ds_bundle.js"></script>
+  <style>
+    @keyframes torchFlicker { 0%,100%{opacity:1; filter:drop-shadow(0 0 6px var(--color-accent-500))} 45%{opacity:0.8; filter:drop-shadow(0 0 3px var(--color-accent-500))} 78%{opacity:0.92} }
+    @keyframes glowPulse { 0%,100%{box-shadow:0 0 0 1px var(--color-accent-700), 0 0 18px color-mix(in srgb, var(--color-accent-500) 25%, transparent)} 50%{box-shadow:0 0 0 1px var(--color-accent-500), 0 0 30px color-mix(in srgb, var(--color-accent-500) 45%, transparent)} }
+    @keyframes fadeUp { from{ opacity:0; transform: translateY(12px) } to{ opacity:1; transform: translateY(0) } }
+    @keyframes shake { 10%,90%{transform:translateX(-1px)} 20%,80%{transform:translateX(2px)} 30%,50%,70%{transform:translateX(-4px)} 40%,60%{transform:translateX(4px)} }
+    body { margin:0; }
+  </style>
+</helmet>
+
+<div style="--color-text:#efe7d8; --color-divider:color-mix(in srgb, #efe7d8 16%, transparent); min-height:100vh;background:radial-gradient(ellipse 900px 600px at 50% -5%, color-mix(in srgb, var(--color-accent-900) 35%, #14110d), #0d0b09 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:var(--space-8) var(--space-4);box-sizing:border-box;font-family:var(--font-body);position:relative;overflow:hidden;color:var(--color-text)">
+
+  <div style="position:absolute;inset:0;background-image:repeating-linear-gradient(90deg, transparent 0 140px, color-mix(in srgb, var(--color-accent-700) 30%, transparent) 140px 141px);opacity:0.35;pointer-events:none"></div>
+  <div style="position:absolute;inset:0;box-shadow:inset 0 0 160px 40px #000;pointer-events:none"></div>
+
+  <sc-if value="{{ isIntro }}">
+    <div style="position:relative;max-width:520px;width:100%;text-align:center;animation:fadeUp 0.6s ease both">
+      <div style="font-family:var(--font-heading);font-size:12px;letter-spacing:0.34em;text-transform:uppercase;color:var(--color-accent-400);margin-bottom:var(--space-4)">The Temple of the Five</div>
+      <h1 style="font-family:var(--font-heading);font-weight:400;font-size:clamp(38px,7vw,58px);margin:0 0 var(--space-4);line-height:1.05;color:var(--color-text)">The Doors of&nbsp;Olympus</h1>
+      <p style="font-size:17px;line-height:1.6;color:color-mix(in srgb, var(--color-text) 78%, transparent);max-width:44ch;margin:0 auto var(--space-6)">Five doors guard the temple. Answer the Oracle's riddles and find the true name behind each one.</p>
+      <button class="btn btn-primary" onClick="{{ startGame }}" style="border-color:var(--color-accent-400);color:var(--color-accent-400);font-size:15px;padding:var(--space-3) var(--space-6)">Enter the Temple</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isChamber }}" hint-placeholder-val="{{ false }}">
+    <div style="position:relative;max-width:720px;width:100%;animation:fadeUp 0.45s ease both" key="{{ chamberKey }}">
+      <div style="display:flex;align-items:center;justify-content:center;gap:var(--space-2);margin-bottom:var(--space-5)">
+        <sc-for list="{{ chamberDots }}" as="dot" hint-placeholder-count="5">
+          <span style="width:7px;height:7px;border-radius:50%;background:{{ dot.bg }};border:1px solid var(--color-accent-500);display:inline-block"></span>
+        </sc-for>
+      </div>
+
+      <div style="text-align:center;margin-bottom:var(--space-3);color:var(--color-accent-400);animation:torchFlicker 4.5s ease-in-out infinite">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto;display:block">
+          <path d="M12 2c2 2.5 3 4.5 3 6.5a3 3 0 1 1-6 0C9 6.5 10 4.5 12 2z"/>
+          <path d="M9 14a3 3 0 0 0 6 0"/>
+          <path d="M7 22h10"/>
+          <path d="M9 22c0-3 .5-5 3-7 2.5 2 3 4 3 7"/>
+        </svg>
+      </div>
+
+      <div style="padding:var(--space-6);text-align:center;border:1px solid var(--color-accent-700);border-radius:var(--radius-lg);background:color-mix(in srgb, #000 35%, transparent);animation:glowPulse 5s ease-in-out infinite">
+        <div style="font-family:var(--font-heading);letter-spacing:0.28em;text-transform:uppercase;font-size:11px;color:var(--color-accent-400)">Chamber {{ chamberLabel }} of V</div>
+        <p style="font-family:var(--font-heading);font-style:italic;font-size:24px;line-height:1.55;color:var(--color-text);margin:var(--space-3) 0 0">&ldquo;{{ currentRiddle }}&rdquo;</p>
+        <div style="height:1px;margin:var(--space-5) 0;background:color-mix(in srgb, var(--color-accent-500) 30%, transparent)"></div>
+        <div style="font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:color-mix(in srgb, var(--color-text) 55%, transparent)">Which god am I?</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:var(--space-3);margin-top:var(--space-6)">
+        <sc-for list="{{ doors }}" as="door" hint-placeholder-count="5">
+          <button
+            onClick="{{ door.onChoose }}"
+            style="display:flex;flex-direction:column;align-items:center;gap:var(--space-2);padding:var(--space-4) var(--space-2) var(--space-3);background:color-mix(in srgb, var(--color-accent-900) 55%, #000);border:2px solid var(--color-accent-700);border-radius:44px 44px 6px 6px;cursor:pointer;color:var(--color-text);transition:transform 0.15s ease, border-color 0.15s ease, background 0.15s ease"
+            style-hover="border-color:var(--color-accent-400);background:color-mix(in srgb, var(--color-accent-800) 60%, #000);transform:translateY(-3px)"
+            style-active="transform:translateY(0px) scale(0.97)"
+          >
+            <span style="color:var(--color-accent-400)">{{ door.icon }}</span>
+            <span style="font-family:var(--font-heading);font-weight:600;font-size:14px;letter-spacing:0.03em">{{ door.name }}</span>
+            <sc-if value="{{ showEpithets }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size:10px;color:color-mix(in srgb, var(--color-text) 60%, transparent);text-align:center;line-height:1.3">{{ door.epithet }}</span>
+            </sc-if>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isOpening }}" hint-placeholder-val="{{ false }}">
+    <div style="position:relative;max-width:440px;width:100%;text-align:center;animation:fadeUp 0.4s ease both">
+      <div style="color:var(--color-accent-400);margin-bottom:var(--space-5);animation:torchFlicker 1.6s ease-in-out infinite">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto;display:block">
+          <path d="M4 21V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v16"/>
+          <path d="M4 21h13"/>
+          <circle cx="14" cy="12" r="1"/>
+        </svg>
+      </div>
+      <h2 style="font-family:var(--font-heading);font-weight:400;font-size:26px;margin:0 0 var(--space-3);color:var(--color-text)">{{ openingName }} Was Right</h2>
+      <p style="font-size:15px;line-height:1.6;color:color-mix(in srgb, var(--color-text) 78%, transparent);margin:0">The door is opening. Old stone moves slowly &mdash; wait for it.</p>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isHolding }}" hint-placeholder-val="{{ false }}">
+    <div style="position:relative;max-width:460px;width:100%;text-align:center;animation:fadeUp 0.4s ease both">
+      <div style="font-family:var(--font-heading);letter-spacing:0.28em;text-transform:uppercase;font-size:11px;color:var(--color-accent-400);margin-bottom:var(--space-3)">The Great Door</div>
+      <h2 style="font-family:var(--font-heading);font-weight:400;font-size:26px;margin:0 0 var(--space-3);color:var(--color-text)">This One Is Heavy</h2>
+      <p style="font-size:15px;line-height:1.6;color:color-mix(in srgb, var(--color-text) 78%, transparent);margin:0 0 var(--space-6)">Press and hold the handle. Do not let go until the door is fully open &mdash; letting go seals it shut again.</p>
+      <button
+        onMouseDown="{{ startHold }}" onMouseUp="{{ stopHold }}" onMouseLeave="{{ stopHold }}"
+        onTouchStart="{{ startHold }}" onTouchEnd="{{ stopHold }}"
+        style="width:170px;height:170px;border-radius:50%;border:3px solid var(--color-accent-500);background:color-mix(in srgb, var(--color-accent-900) 45%, #000);color:var(--color-text);font-family:var(--font-heading);font-size:16px;letter-spacing:0.04em;cursor:pointer;display:flex;align-items:center;justify-content:center;user-select:none;margin:0 auto"
+        style-hover="border-color:var(--color-accent-400)"
+      >Hold</button>
+      <div style="height:10px;border-radius:999px;background:color-mix(in srgb, var(--color-text) 12%, transparent);margin:var(--space-6) 0 var(--space-3);overflow:hidden;max-width:340px;margin-left:auto;margin-right:auto">
+        <div style="height:100%;width:{{ holdWidth }};background:var(--color-accent-400);transition:width 0.1s linear"></div>
+      </div>
+      <div style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ holdStatusText }}</div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isRejected }}" hint-placeholder-val="{{ false }}">
+    <div style="position:relative;max-width:480px;width:100%;text-align:center;animation:fadeUp 0.5s ease both, shake 0.5s ease 0.1s">
+      <div style="font-size:38px;line-height:1;margin-bottom:var(--space-4);color:var(--color-accent-500)">&#10041;</div>
+      <h2 style="font-family:var(--font-heading);font-weight:400;font-size:30px;margin:0 0 var(--space-3);color:var(--color-text)">Wrong Door</h2>
+      <p style="font-family:var(--font-heading);font-style:italic;font-size:19px;line-height:1.6;color:color-mix(in srgb, var(--color-text) 85%, transparent);margin:0 0 var(--space-6)">&ldquo;{{ rejectMessage }}&rdquo;</p>
+      <button class="btn btn-secondary" onClick="{{ startGame }}" disabled="{{ !canRetry }}" style="border-color:var(--color-divider);color:var(--color-text);font-size:14px;padding:var(--space-3) var(--space-5);min-width:190px">{{ retryLabel }}</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isVictory }}" hint-placeholder-val="{{ false }}">
+    <div style="position:relative;max-width:560px;width:100%;text-align:center;animation:fadeUp 0.6s ease both">
+      <div style="padding:var(--space-8) var(--space-6);border:1px solid var(--color-accent-500);border-radius:var(--radius-lg);background:color-mix(in srgb, #000 35%, transparent);animation:glowPulse 5s ease-in-out infinite">
+        <div style="font-family:var(--font-heading);letter-spacing:0.3em;text-transform:uppercase;font-size:11px;color:var(--color-accent-400)">All Five Doors Opened</div>
+        <h2 style="font-family:var(--font-heading);font-weight:400;font-size:28px;margin:var(--space-3) 0 var(--space-4);color:var(--color-text)">The Oracle Speaks</h2>
+        <p style="font-size:16px;line-height:1.6;color:color-mix(in srgb, var(--color-text) 82%, transparent);margin:0 0 var(--space-5)">You didn't win with luck or speed. You won with this:</p>
+        <div style="font-family:var(--font-heading);font-weight:600;font-size:clamp(34px,8vw,52px);letter-spacing:0.14em;color:var(--color-accent-400);margin:var(--space-4) 0;text-shadow:0 0 24px color-mix(in srgb, var(--color-accent-500) 50%, transparent)">PATIENCE</div>
+        <div style="height:1px;margin:var(--space-5) 0;background:color-mix(in srgb, var(--color-accent-500) 30%, transparent)"></div>
+        <p style="font-size:14px;line-height:1.6;color:color-mix(in srgb, var(--color-text) 70%, transparent);margin:0 0 var(--space-6)">A true hero reads carefully, thinks it through, and tries again after every mistake.</p>
+        <button class="btn btn-ghost" onClick="{{ startGame }}" style="color:var(--color-accent-400);font-size:14px">Walk the Trial Again</button>
+      </div>
+    </div>
+  </sc-if>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 900, &quot;height&quot;: 700}, &quot;oracleTone&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;default&quot;: &quot;stern&quot;, &quot;options&quot;: [&quot;stern&quot;, &quot;cryptic&quot;, &quot;encouraging&quot;], &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Oracle&quot;}, &quot;shuffleDoorOrder&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Gameplay&quot;}, &quot;showGodEpithets&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Gameplay&quot;}}">
+const GODS = {
+  athena: { key: 'athena', name: 'ATHENA', epithet: 'Goddess of wisdom', icon: (
+    React.createElement('svg', { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' },
+      React.createElement('path', { d: 'M12 3c-3 2-6 2-8 1 0 6 1 11 8 17 7-6 8-11 8-17-2 1-5 1-8-1z' }),
+      React.createElement('circle', { cx: 12, cy: 10, r: 2 })
+    )) },
+  poseidon: { key: 'poseidon', name: 'POSEIDON', epithet: 'God of the sea', icon: (
+    React.createElement('svg', { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' },
+      React.createElement('path', { d: 'M12 5v14' }),
+      React.createElement('path', { d: 'M7 8h10' }),
+      React.createElement('path', { d: 'M8 8 6 2' }),
+      React.createElement('path', { d: 'M12 8V2' }),
+      React.createElement('path', { d: 'M16 8l2-6' }),
+      React.createElement('path', { d: 'M2 21c1.5-2 3.5-2 5 0s3.5 2 5 0 3.5-2 5 0 3.5 2 5 0' })
+    )) },
+  zeus: { key: 'zeus', name: 'ZEUS', epithet: 'God of the sky', icon: (
+    React.createElement('svg', { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' },
+      React.createElement('path', { d: 'M13 2 4 14h6l-1 8 9-12h-6z' })
+    )) },
+  hades: { key: 'hades', name: 'HADES', epithet: 'God of the underworld', icon: (
+    React.createElement('svg', { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' },
+      React.createElement('path', { d: 'M12 3a7 7 0 0 0-7 7v4a3 3 0 0 0 3 3h1v3l3-2 3 2v-3h1a3 3 0 0 0 3-3v-4a7 7 0 0 0-7-7z' }),
+      React.createElement('circle', { cx: 9.5, cy: 11, r: 1 }),
+      React.createElement('circle', { cx: 14.5, cy: 11, r: 1 })
+    )) },
+  ares: { key: 'ares', name: 'ARES', epithet: 'God of war', icon: (
+    React.createElement('svg', { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' },
+      React.createElement('path', { d: 'M4 20 18 6' }),
+      React.createElement('path', { d: 'M13 3h4v4' }),
+      React.createElement('path', { d: 'M20 4 6 18' }),
+      React.createElement('path', { d: 'M7 21l-3-3' })
+    )) },
+};
+
+// Simple riddles for a young reader. Each god also has one very tricky
+// "hard" riddle, always used in the middle chamber (III of V) so every
+// player hits one puzzle that rewards slow, careful reading over a guess.
+const RIDDLE_POOL = {
+  athena: {
+    easy: ["I am the goddess of wisdom. I was born already grown up, wearing armor. My bird is the owl, and my tree is the olive."],
+    hard: "A girl named Annabeth calls me her mother. I gave the city of Athens its name with a gift of an olive tree. I fight smart, not angry.",
+  },
+  poseidon: {
+    easy: ["I control the ocean. When I am angry, the ground shakes and waves crash onto the shore. Sailors pray to me before every trip."],
+    hard: "My brother rules the sky, and another brother rules the dead below the earth. I am neither of them, but every horse and every wave answers to me.",
+  },
+  zeus: {
+    easy: ["I am the god of the sky. When I am angry, thunder cracks and lightning flashes across the clouds. My bird is the eagle."],
+    hard: "I do not live under the earth, and I do not live under the sea. When my brothers split the world three ways, the open air above became mine alone.",
+  },
+  hades: {
+    easy: ["I rule the underworld, where spirits go after they die. My three-headed dog is named Cerberus. I am rich, but I am not evil."],
+    hard: "People fear my name so much they hardly say it out loud. I own great treasure, but I never spend it. My home has no sunlight, only shadows and a gate my hound guards closely.",
+  },
+  ares: {
+    easy: ["I am the god of war. I love battle and fighting more than any other god. Even some gods think I cause too much trouble."],
+    hard: "My own sister is just as skilled in battle, but the other gods respect her and not me. I never plan before I fight — I only want the fighting to never stop.",
+  },
+};
+
+const REJECTIONS = {
+  stern: [
+    "Wrong god. Slow down, hero. Read the riddle again from the start.",
+    "That is not my name. The temple resets. Try again, more carefully.",
+    "A hasty guess. The chamber closes. Begin once more.",
+  ],
+  cryptic: [
+    "The wrong name echoes back, and the chamber folds itself away.",
+    "That door was never yours to open. The trial forgets your steps.",
+    "You guessed too fast. The temple asks you to start again.",
+  ],
+  encouraging: [
+    "Not this door — but you learned something. Try again from chamber one.",
+    "Close, but not quite. Read slowly next time, and you'll get it.",
+    "A wrong guess is not wasted. Breathe, and start the trial again.",
+  ],
+};
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const GOD_KEYS = ['athena', 'poseidon', 'zeus', 'hades', 'ares'];
+
+class Component extends DCLogic {
+  state = {
+    screen: 'intro', // intro | chamber | opening | rejected | victory
+    chamberIndex: 0,
+    chamberOrder: GOD_KEYS,
+    chamberRiddles: GOD_KEYS.map(k => RIDDLE_POOL[k].easy[0]),
+    doorOrder: GOD_KEYS,
+    rejectMessage: '',
+    runId: 0,
+    openingGod: '',
+    nextIsVictory: false,
+    retrySeconds: 0,
+    holdProgress: 0,
+    holdActive: false,
+  };
+
+  componentWillUnmount() {
+    clearTimeout(this._openTimer);
+    clearInterval(this._retryTimer);
+    clearInterval(this._holdTimer);
+  }
+
+  advanceChamber = (isLast) => {
+    this.setState(s => isLast
+      ? { screen: 'victory' }
+      : { screen: 'chamber', chamberIndex: s.chamberIndex + 1, doorOrder: this.newDoorOrder() });
+  };
+
+  // The middle door is heavy: it only opens while the player keeps holding
+  // it, and letting go resets all progress — no shortcuts, only patience.
+  startHold = () => {
+    if (this._holdTimer) return;
+    this.setState({ holdActive: true });
+    const HOLD_MS = 30000;
+    const step = 100;
+    this._holdTimer = setInterval(() => {
+      this.setState(s => {
+        const next = s.holdProgress + (100 * step) / HOLD_MS;
+        if (next >= 100) {
+          clearInterval(this._holdTimer);
+          this._holdTimer = null;
+          setTimeout(() => this.advanceChamber(s.nextIsVictory), 250);
+          return { holdProgress: 100, holdActive: false };
+        }
+        return { holdProgress: next };
+      });
+    }, step);
+  };
+
+  stopHold = () => {
+    if (this._holdTimer) { clearInterval(this._holdTimer); this._holdTimer = null; }
+    this.setState({ holdActive: false, holdProgress: 0 });
+  };
+
+  newDoorOrder() {
+    const shuffleOn = this.props.shuffleDoorOrder ?? true;
+    return shuffleOn ? shuffle(GOD_KEYS) : GOD_KEYS.slice();
+  }
+
+  startGame = () => {
+    const order = shuffle(GOD_KEYS);
+    // Chamber index 2 (the middle of five) is always the hard riddle.
+    const riddles = order.map((key, i) => {
+      const pool = RIDDLE_POOL[key];
+      if (i === 2) return pool.hard;
+      return pool.easy[Math.floor(Math.random() * pool.easy.length)];
+    });
+    this.setState(s => ({
+      screen: 'chamber',
+      chamberIndex: 0,
+      chamberOrder: order,
+      chamberRiddles: riddles,
+      doorOrder: this.newDoorOrder(),
+      runId: s.runId + 1,
+    }));
+  };
+
+  chooseDoor = (godKey) => {
+    const correct = this.state.chamberOrder[this.state.chamberIndex];
+    if (godKey === correct) {
+      // The door does not open on the spot — it opens slowly. No amount of
+      // clicking speeds this up; the only way through is to wait it out.
+      const isLast = this.state.chamberIndex === 4;
+      const wasMiddle = this.state.chamberIndex === 2;
+      if (wasMiddle) {
+        this.setState({ screen: 'holding', openingGod: godKey, nextIsVictory: isLast, holdProgress: 0, holdActive: false });
+      } else {
+        this.setState({ screen: 'opening', openingGod: godKey, nextIsVictory: isLast });
+        clearTimeout(this._openTimer);
+        this._openTimer = setTimeout(() => this.advanceChamber(isLast), 3200);
+      }
+    } else {
+      const tone = this.props.oracleTone || 'stern';
+      const pool = REJECTIONS[tone] || REJECTIONS.stern;
+      const message = pool[Math.floor(Math.random() * pool.length)];
+      this.setState({ screen: 'rejected', rejectMessage: message, retrySeconds: 5 });
+      clearInterval(this._retryTimer);
+      this._retryTimer = setInterval(() => {
+        this.setState(s => {
+          const next = s.retrySeconds - 1;
+          if (next <= 0) clearInterval(this._retryTimer);
+          return { retrySeconds: Math.max(0, next) };
+        });
+      }, 1000);
+    }
+  };
+
+  renderVals() {
+    const { screen, chamberIndex, chamberOrder, chamberRiddles, doorOrder, rejectMessage, runId, openingGod, retrySeconds, holdProgress, holdActive } = this.state;
+    const showEpithets = this.props.showGodEpithets ?? true;
+    const doors = doorOrder.map(key => {
+      const g = GODS[key];
+      return { name: g.name, epithet: g.epithet, icon: g.icon, onChoose: () => this.chooseDoor(key) };
+    });
+    const chamberDots = [0, 1, 2, 3, 4].map(i => ({ bg: i < chamberIndex ? 'var(--color-accent-400)' : (i === chamberIndex ? 'var(--color-accent-700)' : 'transparent') }));
+    const romanNumerals = ['I', 'II', 'III', 'IV', 'V'];
+    const openingName = GODS[openingGod] ? GODS[openingGod].name : '';
+
+    return {
+      isIntro: screen === 'intro',
+      isChamber: screen === 'chamber',
+      isOpening: screen === 'opening',
+      isHolding: screen === 'holding',
+      holdWidth: Math.round(holdProgress) + '%',
+      holdStatusText: holdActive ? 'Keep holding...' : (holdProgress > 0 ? 'You let go. It closed again — try once more.' : 'Press and hold the handle'),
+      startHold: this.startHold,
+      stopHold: this.stopHold,
+      isRejected: screen === 'rejected',
+      isVictory: screen === 'victory',
+      chamberKey: 'chamber-' + runId + '-' + chamberIndex,
+      chamberLabel: romanNumerals[chamberIndex],
+      chamberDots,
+      currentRiddle: chamberRiddles[chamberIndex] || '',
+      doors,
+      showEpithets,
+      rejectMessage,
+      openingName,
+      retrySeconds,
+      canRetry: retrySeconds <= 0,
+      retryLabel: retrySeconds > 0 ? ('The dust settles... ' + retrySeconds) : 'Start Over',
+      startGame: this.startGame,
+    };
+  }
+}
+
+</script>
+</body>
+</html>
